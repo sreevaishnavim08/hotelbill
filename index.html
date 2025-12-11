@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Billing System</title>
+    <style>
+        *{
+            text-align: center;
+        }
+        h2{
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            color: white;
+            background-color:goldenrod;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            width: 300px;
+            margin: auto;
+        }
+        body { font-family: Arial; padding: 20px;
+        background-image:url(rome.jpg);
+    background-repeat: no-repeat;
+background-position: center;
+background-size: cover;
+        color: rgb(96, 156, 216); 
+    ;}
+        label { display: block; margin: 20px 0; 
+        font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        font-size: 25px; font-style: oblique;background-position:center;}
+        input, select { padding: 10px; margin-left: 10px;
+        background-color: pink; }
+        button { padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        pre { background-color: #f4f4f4; padding: 15px; border-radius: 4px;
+            text-align: center;
+            width: 300px;
+            margin: auto;
+         }
+    </style>
+</head>
+<body>
+    <h2>Hotel Billing System</h2>
+    <label>Room type:
+        <select id="roomtype">
+            <option value="single">Single (Rs.1000/night)</option>
+            <option value="double">Double (Rs.2500/night)</option>
+            <option value="suite">Suite (Rs.4000/night)</option>
+        </select>
+    </label>
+    <br>
+    <label>Number of nights: <input id="nights" type="number" value="1" min="1"></label>
+    <br>
+    <label><input type="checkbox" id="breakfast"> Breakfast (Rs.200 per day)</label>
+    <label><input type="checkbox" id="airport"> Pick up one time (Rs.800)</label>
+    <label><input type="checkbox" id="laundry"> Laundry (Rs.150 per load)</label>
+    <br>
+    <button id="calculate">Calculate Bill</button>
+    <h3>Invoice</h3>
+    <pre id="Invoice">Invoice will appear here...</pre>
+
+    <script>
+        const roomtype = document.getElementById('roomtype');
+        const nights = document.getElementById('nights');
+        const breakfast = document.getElementById('breakfast');
+        const airport = document.getElementById('airport');
+        const laundry = document.getElementById('laundry');
+        const calculate = document.getElementById('calculate');
+        const Invoice = document.getElementById('Invoice');
+
+        const roomprices = {
+            single: 1000,
+            double: 2500,
+            suite: 4000
+        };
+
+        calculate.addEventListener('click', function() {
+            const n = Number(nights.value);
+            
+            if(Number.isNaN(n) || n < 1) {
+                Invoice.textContent = 'Enter valid number of nights (>= 1)';
+                return;
+            }
+
+            const selectedroom = roomtype.value;
+            const roomrate = roomprices[selectedroom];
+            const roomcost = roomrate * n;
+
+            const breakfastcost = breakfast.checked ? 200 * n : 0;
+            const airportcost = airport.checked ? 800 : 0;
+            const laundrycost = laundry.checked ? 150 : 0;
+
+            const subtotal = roomcost + breakfastcost + airportcost + laundrycost;
+            const tax = subtotal * 0.18;
+            const total = subtotal + tax;
+
+            let invoice =' ========= HOTEL INVOICE =========\n\n';
+            invoice += `Room Type: ${selectedroom.toUpperCase()}\n`;
+            invoice += `Rate: Rs.${roomrate}/night\n`;
+            invoice += `Number of nights: ${n}\n`;
+            invoice += `Room Cost: Rs.${roomcost}\n\n`;
+
+            invoice += `---- Services ----\n`;
+            if(breakfast.checked) invoice += `Breakfast (${n} days): Rs.${breakfastcost}\n`;
+            if(airport.checked) invoice += `Airport Pickup: Rs.${airportcost}\n`;
+            if(laundry.checked) invoice += `Laundry: Rs.${laundrycost}\n`;
+
+            invoice += `\n---- Summary ----\n`;
+            invoice += `Subtotal: Rs.${subtotal}\n`;
+            invoice += `Tax (18%): Rs.${tax.toFixed(2)}\n`;
+            invoice += `================================\n`;
+            invoice += `TOTAL: Rs.${total.toFixed(2)}\n`;
+            invoice += `================================\n`;
+
+            Invoice.textContent = invoice;
+        });
+    </script>
+</body>
+</html>
